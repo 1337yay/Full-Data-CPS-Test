@@ -1,0 +1,1496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Full Data CPS Test: Free CPS Test with Hold Time, Rhythm and Click Position</title>
+<meta name="description" content="Free CPS test (clicks per second) that also measures hold time, gaps between clicks, click rhythm and where each click lands. Works with left, right, middle and side mouse buttons and keyboard keys. No sign-up, runs in your browser.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Full Data CPS Test: Free CPS Test with Hold Time, Rhythm and Click Position">
+<meta property="og:description" content="Free CPS test (clicks per second) that also measures hold time, gaps between clicks, click rhythm and where each click lands. Works with left, right, middle and side mouse buttons and keyboard keys. No sign-up, runs in your browser.">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Full Data CPS Test: Free CPS Test with Hold Time, Rhythm and Click Position">
+<meta name="twitter:description" content="Free CPS test (clicks per second) that also measures hold time, gaps between clicks, click rhythm and where each click lands. Works with left, right, middle and side mouse buttons and keyboard keys. No sign-up, runs in your browser.">
+<meta name="claude:search" content="A click test page that records every click's timing, hold duration and landing position, then charts click speed over time, the spread of gaps and holds, the long-short rhythm and where clicks land. Save several runs to compare a manual run against an autoclicker side by side. Looks like a clean lab instrument panel with a measurement table. Also known as a CPS test with jitter and hold-time analysis.">
+<style>
+/* layout idea: one measuring pad on the left, headline numbers on the right, then the comparison table and six charts */
+:root{--bg:#f3f5f7;--panel:#fff;--ink:#14202b;--muted:#5b6b79;--line:#d5dce3;--grid:#e8edf1;--accent:#0b6bcb;--c1:#c2570c;--c2:#7a4bd1;--c3:#2a8a4a;--c4:#c23a6a;--font-body:"Times New Roman",Times,serif;--font-num:"Times New Roman",Times,serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e141a;--panel:#151d25;--ink:#e6edf3;--muted:#8b9bab;--line:#2a3642;--grid:#1d2832;--accent:#5aa9ff;--c1:#f0a05a;--c2:#b79cff;--c3:#6ccf8e;--c4:#ff8fb4;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e141a;--panel:#151d25;--ink:#e6edf3;--muted:#8b9bab;--line:#2a3642;--grid:#1d2832;--accent:#5aa9ff;--c1:#f0a05a;--c2:#b79cff;--c3:#6ccf8e;--c4:#ff8fb4;color-scheme:dark}
+*{box-sizing:border-box}html,body{margin:0}body{background:var(--bg);color:var(--ink);font:15px/1.5 var(--font-body)}
+h1,h2,h3{text-wrap:balance;margin:0}button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.wrap{max-width:1120px;margin:0 auto;padding:24px 16px 48px;display:flex;flex-direction:column;gap:20px}
+.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px}
+.top h1{font-size:26px;font-weight:600;letter-spacing:-.01em}
+.top p{margin:4px 0 0;color:var(--muted);max-width:60ch}
+.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{background:var(--panel);border:1px solid var(--line);border-radius:0;padding:7px 12px;cursor:pointer;font-weight:500}
+.btn:hover{border-color:var(--accent)}.btn[disabled]{opacity:.45;cursor:not-allowed}.btn[disabled]:hover{border-color:var(--line)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+select.btn{padding-right:8px}
+</style>
+<div class="wrap">
+<header class="top">
+  <div>
+    <div class="hrow"><h1>Full Data CPS Test</h1><button class="btn primary" id="buildBtn" aria-expanded="false" aria-controls="build">Build an autoclicker off your data</button></div>
+    <p>A CPS test (clicks per second) that shows everything else too. Every click's gap, hold time and landing spot is recorded and charted. Save runs to compare them.</p>
+  </div>
+  <div class="controls">
+    <label for="mode" style="color:var(--muted)">Input</label>
+    <select id="mode" class="btn">
+      <option value="any" selected>Any button or key</option><option value="left">Left button</option><option value="right">Right button</option><option value="middle">Middle button</option><option value="side">Side buttons</option><option value="key">Keyboard keys</option>
+    </select>
+    <label for="limit" style="color:var(--muted)">Length</label>
+    <select id="limit" class="btn">
+      <option value="10">10 s</option><option value="20" selected>20 s</option><option value="30">30 s</option><option value="60">60 s</option><option value="0">Until I press Stop</option>
+    </select>
+    <button class="btn" id="stop" disabled>Stop</button>
+    <button class="btn" id="reset">Reset</button>
+  </div>
+</header>
+<section class="card build" id="build" hidden aria-label="Build an autoclicker">
+  <h2>Build an autoclicker off your data</h2>
+  <p>This makes an AutoHotkey autoclicker that clicks the way you do: your speed and how it fades, your hold times, your long-short rhythm, how the cursor drifts, and the occasional double click. Nothing you recorded is replayed. Every click is newly generated from your patterns, so no two sessions are the same.</p>
+
+  <h3>Step 1. Record 4 sessions of your own clicking</h3>
+  <ol>
+    <li>Set the Length to 20 s and pick the input you want it to copy.</li>
+    <li>Click the pad by hand the way you normally do, then press <b>Save run</b>.</li>
+    <li>Press <b>Reset</b> and repeat until you have 4 saved runs. Short breaks between runs and a different time of day both help, because real clicking changes from session to session.</li>
+  </ol>
+  <div class="slots" id="slots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  <p id="buildCount"></p>
+  <p class="warn">Use only runs you clicked by hand. Saving the output of an autoclicker would teach it its own habits.</p>
+
+  <h3>Step 2. Download your two files</h3>
+  <p id="buildNote" class="warn"></p>
+  <div class="filecard">
+    <b>click_profile.csv</b><div style="color:var(--muted);font-size:13px">Your saved runs: gap, hold time and landing spot for every click.</div>
+    <div class="row"><button class="btn primary" id="dlCsv" disabled>Download click_profile.csv</button><button class="btn" id="cpCsv" disabled>Copy</button></div>
+    <details><summary>Show the contents</summary><textarea id="txtCsv" readonly spellcheck="false"></textarea></details>
+  </div>
+  <div class="filecard">
+    <b>profile-autoclicker.ahk</b><div style="color:var(--muted);font-size:13px">The autoclicker. It reads click_profile.csv and generates new clicks in your style.</div>
+    <div class="row"><button class="btn primary" id="dlAhk" disabled>Download profile-autoclicker.ahk</button><button class="btn" id="cpAhk" disabled>Copy</button></div>
+    <details><summary>Show the script</summary><textarea id="txtAhk" readonly spellcheck="false"></textarea></details>
+  </div>
+  <p class="status" id="buildStatus" role="status"></p>
+
+  <h3>Step 3. Run it</h3>
+  <ol>
+    <li>Install AutoHotkey <b>version 2</b> from autohotkey.com (free, Windows only).</li>
+    <li>Put both files in the <b>same folder</b>. Keep the name click_profile.csv.</li>
+    <li>Double-click <b>profile-autoclicker.ahk</b>. It will show a short message when it has learned your profile.</li>
+    <li>Press your mouse's side button (XButton2) to start clicking where your cursor is, and press it again to stop. To change that key, or which mouse button it clicks, edit <code>toggleKey</code> and <code>clickButton</code> at the top of the script in Notepad. To quit it completely, right-click its green H icon in the tray and choose Exit.</li>
+    <li>Test it here: record a run with the autoclicker clicking this pad, save it, and compare it with your own runs in the charts.</li>
+  </ol>
+  <p class="warn">Autoclickers are against the rules in many games and on many servers, and some detect them whatever the click timing looks like. Only use this where it is allowed. Adding more runs and downloading a new click_profile.csv gives it a better model of you.</p>
+</section>
+
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px}
+@media (max-width:760px){.hero{grid-template-columns:1fr}}
+.pad{position:relative;min-height:230px;border:2px dashed var(--line);border-radius:0;background:var(--panel);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;user-select:none;-webkit-user-select:none;cursor:crosshair;text-align:center;padding:16px;transition:border-color .1s}
+.pad.run{border-style:solid;border-color:var(--accent)}.pad.hit{background:color-mix(in srgb,var(--accent) 10%,var(--panel))}
+.pad .big{font:500 56px/1 var(--font-num);font-variant-numeric:tabular-nums}.pad .sub{color:var(--muted);font:14px var(--font-num)}
+.pad .hint{color:var(--muted);font-size:13px;max-width:34ch}
+.bar{position:absolute;left:0;bottom:0;height:4px;background:var(--accent);width:0;border-radius:0}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:0;padding:10px 12px;min-width:0}
+.tile span{display:block;color:var(--muted);font-size:12px}.tile b{display:block;font:500 22px/1.25 var(--font-num);font-variant-numeric:tabular-nums}
+.tile small{color:var(--muted);font-size:12px}
+</style>
+<section class="hero" aria-label="Measuring pad and headline numbers">
+  <div class="pad" id="pad" role="button" tabindex="0" aria-label="Click pad. The timer starts on your first click or key press.">
+    <div class="big" id="padBig">Click</div>
+    <div class="sub" id="padSub">to start. The timer begins on your first click.</div>
+    <div class="hint" id="padHint">Any mouse button or key. Press keys while nothing else is selected. Holding and releasing is measured too.</div>
+    <div class="bar" id="padBar"></div>
+  </div>
+  <div class="tiles">
+    <div class="tile"><span>Average speed</span><b id="tCps">–</b><small>clicks per second</small></div>
+    <div class="tile"><span>Gap spread</span><b id="tSd">–</b><small>ms, standard deviation</small></div>
+    <div class="tile"><span>Hold time</span><b id="tHold">–</b><small>ms, average press length</small></div>
+    <div class="tile"><span>Rhythm</span><b id="tRhythm">–</b><small>below -0.3 means long-short pairs</small></div>
+    <div class="tile"><span>Landing spread</span><b id="tPos">–</b><small>px from the local center</small></div>
+    <div class="tile"><span>Clicks</span><b id="tN">0</b><small id="tNsub">waiting for first click</small></div>
+  </div>
+</section>
+
+<style>
+.card{background:var(--panel);border:1px solid var(--line);border-radius:0;padding:14px 16px;min-width:0}
+.card h2{font-size:15px;font-weight:600}.card .note{color:var(--muted);font-size:13px;margin:2px 0 0}
+.saverow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.saverow input{background:var(--bg);border:1px solid var(--line);border-radius:0;padding:7px 10px;min-width:0;width:200px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:0;padding:2px 4px 2px 10px;font-size:13px;background:var(--bg)}
+.chip i{width:10px;height:10px;border-radius:0;background:var(--chip)}.chip button{border:0;background:none;cursor:pointer;color:var(--muted);font-size:16px;line-height:1;padding:0 6px;border-radius:0}
+.status{color:var(--muted);font-size:13px}
+details{margin-top:10px}details summary{cursor:pointer;color:var(--muted);font-size:13px}
+textarea{width:100%;height:110px;margin-top:6px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:0;font:12px var(--font-num);padding:8px}
+.tablewrap{overflow-x:auto;margin-top:10px}
+table{border-collapse:collapse;width:100%;min-width:520px;font-variant-numeric:tabular-nums}
+th,td{padding:6px 10px;text-align:right;border-bottom:1px solid var(--grid);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}th{font-weight:500;color:var(--muted);font-size:13px;vertical-align:bottom}
+td{font:13.5px var(--font-num)}td:first-child{font:14px var(--font-body)}
+th i{display:inline-block;width:9px;height:9px;border-radius:0;margin-right:5px;background:var(--chip,var(--accent))}
+tr.group td{padding-top:12px;color:var(--muted);font:500 12px var(--font-body);letter-spacing:.04em;text-transform:uppercase;border-bottom:0}
+.refcol{background:color-mix(in srgb,var(--muted) 7%,transparent)}
+</style>
+<section class="card" aria-label="Runs and comparison">
+  <h2>Compare runs</h2>
+  <p class="note">When a run finishes, give it a name and save it. Up to four saved runs sit beside the current one in the table and every chart.</p>
+  <div class="saverow">
+    <input id="label" type="text" placeholder="Name this run (e.g. Manual, Script 1)" aria-label="Run name" maxlength="28">
+    <button class="btn primary" id="save" disabled>Save run</button>
+    <button class="btn" id="copy" disabled>Copy current run CSV</button>
+    <button class="btn" id="copyall" disabled>Copy all saved runs</button>
+    <span class="status" id="status"></span>
+  </div>
+  <div class="chips" id="chips" style="margin-top:10px"></div>
+  <details id="csvbox"><summary>CSV text (same columns as click_profile.csv). Shows the run you last copied.</summary><textarea id="csv" readonly></textarea></details>
+  <div class="tablewrap"><table id="table"></table></div>
+</section>
+
+<style>
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+@media (max-width:820px){.grid{grid-template-columns:1fr}}
+canvas{display:block;width:100%;height:240px;margin-top:8px}
+.seqsel{margin-top:6px}.seqsel select{background:var(--bg);border:1px solid var(--line);border-radius:0;padding:3px 6px;font-size:13px}
+code{font-family:inherit;font-weight:600}
+.hrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
+.build h2{font-size:18px}.build h3{font-size:15px;margin:16px 0 4px}.build p,.build li{font-size:14px;margin:4px 0}.build ol{margin:4px 0;padding-left:22px}
+.build .warn{color:var(--muted);border-left:3px solid var(--line);padding-left:10px;margin:10px 0}
+.slots{display:flex;gap:6px;margin:8px 0}.slots i{width:34px;height:14px;border:1px solid var(--line);background:var(--bg)}.slots i.on{background:var(--accent);border-color:var(--accent)}
+.filecard{border:1px solid var(--line);padding:10px 12px;margin:8px 0;background:var(--bg)}.filecard b{font-size:15px}.filecard .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.filecard textarea{height:160px}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--muted);margin-top:4px}.legend i{display:inline-block;width:10px;height:10px;border-radius:0;margin-right:5px;vertical-align:-1px}
+</style>
+<section class="grid" aria-label="Charts">
+  <div class="card" style="grid-column:1/-1"><h2>Speed over time</h2><p class="note">Clicks per second smoothed over about 2 seconds (solid), and the average since the first click (dashed). Starts and ends one second in.</p><canvas id="cTime" role="img" aria-label="Clicks per second over time"></canvas><div class="legend" id="legend"></div></div>
+  <div class="card"><h2>Gap between clicks</h2><p class="note">Share of clicks by gap length, in ms. Two humps means a long-short rhythm.</p><canvas id="cIv" role="img" aria-label="Histogram of intervals"></canvas></div>
+  <div class="card"><h2>Hold time</h2><p class="note">Share of clicks by how long the button stayed down, in ms.</p><canvas id="cHold" role="img" aria-label="Histogram of hold times"></canvas></div>
+  <div class="card"><h2>Rhythm map</h2><p class="note">Each dot is one gap (across) against the next gap (up). Alternating rhythm makes two clusters off the dashed diagonal.</p><canvas id="cMap" role="img" aria-label="Gap against next gap"></canvas></div>
+  <div class="card"><h2>Landing spots</h2><p class="note">Where each click landed relative to the average of its neighbors, in px.</p><canvas id="cPos" role="img" aria-label="Click position scatter"></canvas></div>
+  <div class="card" style="grid-column:1/-1"><h2>Gap sequence</h2><div class="seqsel"><label for="seqRun" style="color:var(--muted);font-size:13px">Run </label><select id="seqRun"></select></div><p class="note">The first 80 gaps in order, in ms. A zigzag is the long-short rhythm.</p><canvas id="cSeq" role="img" aria-label="Interval sequence"></canvas></div>
+</section>
+</div>
+
+<script type="text/plain" id="ahkSrc">
+#Requires AutoHotkey v2.0
+#SingleInstance Force
+CoordMode("Mouse", "Screen")
+
+; ---------------------------------------------------
+; Profile autoclicker, built from your own click data (Full Data CPS Test)
+; Generates NEW clicks that follow the statistics of your recordings.
+;   Toggle key (set below, default XButton2) -> start / stop the autoclicker
+;   Stop it any time by pressing the toggle key again, or right-click the tray icon > Exit.
+; Needs click_profile.csv in the same folder as this script. It holds your runs, one block per run
+; ("# name" lines separate them). Use only your own MANUAL clicking in it, never an autoclicker's output.
+; Requires AutoHotkey v2 (autohotkey.com). Windows only.
+;
+; What it learns from your recordings:
+;   - speed over time: how your click rate changes from the first click onward
+;   - alternating rhythm: if you click long-short-long-short, it reproduces that
+;   - hold time: average, spread, and how it relates to the gap before the click
+;   - position: the cursor drifts slowly (it is not re-rolled around a fixed point), and
+;     moves more after a long gap than after a short one, like your hand does
+;   - double-registered clicks: how often a click has a very short hold, and how often an
+;     extra click follows ~30 ms later
+; What changes from one session to the next:
+;   - overall speed (a bit faster or slower each time), a short speed wobble,
+;     and how big the fast opening burst is
+; Nothing from the recordings is replayed; every click is freshly generated.
+; ---------------------------------------------------
+
+; ---- Settings ----
+global toggleKey := "XButton2"  ; key that starts/stops it. Any AutoHotkey key name: XButton1, XButton2, MButton, F6, F8, ...
+global clickButton := "LButton" ; what it clicks: LButton, RButton, MButton, XButton1 or XButton2
+                                ; (must be different from toggleKey)
+global intervalScale := 1.0     ; 1.0 = your recorded speed, 1.1 = 10% slower, 0.9 = 10% faster
+global variability := 1.0       ; 1.0 = same randomness as you, 0.5 = steadier, 1.5 = sloppier
+global fatigueScale := 1.0      ; 1.0 = speed curve as recorded, 0 = flat at your late/steady speed, 2.0 = exaggerated
+global trimPct := 1.0           ; recorded outliers beyond this percentile at each end are discarded before learning
+global glitchScale := 1.0       ; double-registered clicks: 0 = none, 1 = as often as in your recordings, 2 = twice as often
+global runVariation := 0.015    ; each session's overall speed differs by at least this fraction (0.015 = about 1.5%); the recordings themselves
+                                ; are used if they vary more. 0 = every session has the same average speed
+global wobbleSd := 0.025        ; size of the short speed wobble (about 1-2 s long), as a fraction of the click gap
+global wobbleSec := 1.0         ; how long the wobble lasts, in seconds
+global openingVariation := 0.25 ; how much the size of the fast opening burst varies per session (0.25 = about +-25%)
+global spinMs := 33             ; Windows timers only tick every ~15.6 ms, so each wait sleeps until this many ms before the exact moment,
+                                ; then waits out the rest precisely. Larger = safer but uses more CPU; below ~20 can reintroduce 15.6 ms snapping
+
+; ---- State ----
+global active := false
+global model := Map()           ; fitted parameters
+global st := Map()              ; current state of the generators
+global binMs := 500             ; time resolution of the speed curve (chosen automatically from how much data you have)
+global minBinCount := 6         ; bins with fewer clicks than this are filled in from neighbors
+global anchorX := 0, anchorY := 0, lastX := -1, lastY := -1
+global freq := 0
+
+DllCall("QueryPerformanceFrequency", "Int64*", &freq)
+; Without this, Windows timers only tick every ~15 ms and timing gets quantized
+DllCall("winmm\timeBeginPeriod", "UInt", 1)
+OnExit((*) => DllCall("winmm\timeEndPeriod", "UInt", 1))
+SetMouseDelay(-1)               ; no built-in pause after each cursor move
+
+LoadProfile()
+Hotkey("*" toggleKey, ToggleClicker)
+
+; ===================== helpers =====================
+
+Now() {
+    global freq
+    t := 0
+    DllCall("QueryPerformanceCounter", "Int64*", &t)
+    return t * 1000.0 / freq
+}
+
+; Wait until Now() reaches target (ms), to well under 1 ms.
+; Windows only wakes sleeping scripts every ~15.6 ms, which used to snap every gap and hold
+; onto a 15.6 ms grid. So: sleep until spinMs before the target (a sleep can overshoot by one
+; tick, hence the margin), then check the high-resolution clock in a tight loop.
+; Returns false if the session was stopped or restarted while waiting.
+WaitUntil(target, sess) {
+    global active, st, spinMs
+    while (active && st["session"] = sess) {
+        left := target - Now()
+        if (left <= 0)
+            return true
+        if (left > spinMs + 1)
+            Sleep(Floor(left - spinMs))
+    }
+    return false
+}
+
+; Normally distributed random number (mean 0, std dev 1), Box-Muller
+Gauss() {
+    u1 := Random(0.0001, 1.0)
+    u2 := Random(0.0, 1.0)
+    return Sqrt(-2.0 * Ln(u1)) * Cos(6.283185307179586 * u2)
+}
+
+Clamp(v, lo, hi) {
+    return Max(lo, Min(hi, v))
+}
+
+Mean(a) {
+    s := 0.0
+    for v in a
+        s += v
+    return s / a.Length
+}
+
+SD(a, m) {
+    s := 0.0
+    for v in a
+        s += (v - m) ** 2
+    return Sqrt(s / a.Length)
+}
+
+Corr(a, b) {
+    ma := Mean(a), mb := Mean(b)
+    cov := 0.0, va := 0.0, vb := 0.0
+    i := 1
+    while (i <= a.Length) {
+        cov += (a[i] - ma) * (b[i] - mb)
+        va += (a[i] - ma) ** 2
+        vb += (b[i] - mb) ** 2
+        i++
+    }
+    if (va = 0 || vb = 0)
+        return 0.0
+    return cov / Sqrt(va * vb)
+}
+
+; Slope of y on x (x has mean mx and variance vx)
+Regress(y, x, mx, vx) {
+    my := Mean(y)
+    cov := 0.0
+    i := 1
+    while (i <= y.Length) {
+        cov += (y[i] - my) * (x[i] - mx)
+        i++
+    }
+    return cov / y.Length / vx
+}
+
+; Autocorrelation at a given lag, only pairing clicks from the same unbroken segment
+AutoCorrRuns(a, segs, m, v, k) {
+    s := 0.0, pairs := 0
+    i := 1
+    while (i + k <= a.Length) {
+        if (segs[i] = segs[i + k]) {
+            s += (a[i] - m) * (a[i + k] - m)
+            pairs++
+        }
+        i++
+    }
+    if (pairs = 0)
+        return 0.0
+    return s / pairs / v
+}
+
+; Lag-1 autocorrelation of one unbroken series
+Lag1(a) {
+    m := Mean(a)
+    c := 0.0, tot := 0.0
+    i := 1
+    while (i <= a.Length) {
+        tot += (a[i] - m) ** 2
+        if (i < a.Length)
+            c += (a[i] - m) * (a[i + 1] - m)
+        i++
+    }
+    return (tot > 0) ? c / tot : 0.0
+}
+
+; p is 0..1
+Percentile(arr, p) {
+    s := ""
+    for v in arr
+        s .= v "`n"
+    parts := StrSplit(Sort(RTrim(s, "`n"), "N"), "`n")
+    i := Clamp(Round(p * (parts.Length - 1)) + 1, 1, parts.Length)
+    return Number(parts[i])
+}
+
+; Levinson-Durbin: autoregressive coefficients from autocorrelations r (r[1] = lag 0, r[2] = lag 1, ...)
+Levinson(r, p) {
+    prev := []
+    v := 1.0
+    k := 1
+    while (k <= p) {
+        acc := r[k + 1]
+        j := 1
+        while (j < k) {
+            acc -= prev[j] * r[k - j + 1]
+            j++
+        }
+        kappa := Clamp(acc / v, -0.99, 0.99)
+        cur := []
+        j := 1
+        while (j < k) {
+            cur.Push(prev[j] - kappa * prev[k - j])
+            j++
+        }
+        cur.Push(kappa)
+        prev := cur
+        v *= (1.0 - kappa ** 2)
+        k++
+    }
+    return prev
+}
+
+; Fit an AR(p) model. The innovation size is calibrated by a short simulation so the
+; generated series ends up with the same spread as the recorded one.
+FitAR(a, segs, p) {
+    m := Mean(a)
+    s := Max(SD(a, m), 0.0001)
+    r := [1.0]
+    k := 1
+    while (k <= p) {
+        r.Push(AutoCorrRuns(a, segs, m, s ** 2, k))
+        k++
+    }
+    phi := Levinson(r, p)
+
+    h := []
+    Loop p
+        h.Push(0.0)
+    acc := 0.0, cnt := 0
+    Loop 6000 {
+        x := Gauss()
+        j := 1
+        while (j <= p) {
+            x += phi[j] * h[j]
+            j++
+        }
+        h.InsertAt(1, x)
+        h.Pop()
+        if (A_Index > 500) {
+            acc += x * x
+            cnt++
+        }
+    }
+    inn := s / Sqrt(Max(acc / cnt, 0.000001))
+    return Map("phi", phi, "sd", s, "inn", inn, "mean", m)
+}
+
+; One step of an AR process: returns the new deviation and updates the history
+ARStep(ar, hist, scale) {
+    phi := ar["phi"]
+    v := Gauss() * ar["inn"] * scale
+    j := 1
+    while (j <= phi.Length) {
+        v += phi[j] * hist[j]
+        j++
+    }
+    hist.InsertAt(1, v)
+    hist.Pop()
+    return v
+}
+
+InitHist(ar) {
+    h := []
+    Loop ar["phi"].Length
+        h.Push(Gauss() * ar["sd"])
+    return h
+}
+
+; ===================== learning how the cursor drifts =====================
+; The recordings store each click's position as an offset from the average of the clicks
+; around it, which hides slow drift. To generate the real, slowly wandering path, the
+; script simulates that same "offset from neighbours" step on candidate paths and picks
+; the path settings whose result matches what you recorded.
+
+; Each value minus the mean of itself and up to 7 neighbours on each side
+HP7(v) {
+    cnt := v.Length
+    pre := [0.0]
+    for x in v
+        pre.Push(pre[pre.Length] + x)
+    out := []
+    i := 1
+    while (i <= cnt) {
+        lo := Max(1, i - 7)
+        hi := Min(cnt, i + 7)
+        out.Push(v[i] - (pre[hi + 1] - pre[lo]) / (hi - lo + 1))
+        i++
+    }
+    return out
+}
+
+; A slowly drifting path: AR(1) with persistence phi, innovation scaled alternately by scL and scS
+SimAxis(phi, z, scL, scS, raw, rnd) {
+    inn := Sqrt(1.0 - phi * phi)
+    x := 0.0
+    out := []
+    for zi in z {
+        sc := (Mod(A_Index, 2) = 1) ? scL : scS
+        x := phi * x + inn * sc * zi
+        out.Push(rnd ? Round(x * raw) : x * raw)
+    }
+    return out
+}
+
+; Persistence phi whose neighbour-offset series has lag-1 autocorrelation target.
+; Returns [phi, spread of the offset series / spread of the raw path]
+FindPhi(z, target) {
+    lo := 0.05
+    hi := 0.90
+    Loop 14 {
+        mid := (lo + hi) / 2
+        h := HP7(SimAxis(mid, z, 1.0, 1.0, 1.0, false))
+        if (Lag1(h) < target)
+            lo := mid
+        else
+            hi := mid
+    }
+    phi := (lo + hi) / 2
+    rawS := SimAxis(phi, z, 1.0, 1.0, 1.0, false)
+    hp := HP7(rawS)
+    return [phi, SD(hp, Mean(hp)) / SD(rawS, Mean(rawS))]
+}
+
+; Mean step size after a long gap divided by mean step size after a short gap, for innovation scale ratio q
+PosStepRatio(q, phiX, rawX, zx, phiY, rawY, zy) {
+    sL := Sqrt(2.0 * q / (1.0 + q))
+    sS := Sqrt(2.0 / (1.0 + q))
+    hx := HP7(SimAxis(phiX, zx, sL, sS, rawX, true))
+    hy := HP7(SimAxis(phiY, zy, sL, sS, rawY, true))
+    sumL := 0.0, cntL := 0, sumS := 0.0, cntS := 0
+    i := 2
+    while (i <= hx.Length) {
+        d := Sqrt((hx[i] - hx[i - 1]) ** 2 + (hy[i] - hy[i - 1]) ** 2)
+        if (Mod(i, 2) = 1) {
+            sumL += d
+            cntL++
+        } else {
+            sumS += d
+            cntS++
+        }
+        i++
+    }
+    return (sumS > 0) ? (sumL / cntL) / (sumS / cntS) : 1.0
+}
+
+; targets: spread and lag-1 autocorrelation of your recorded offsets on each axis, and the
+; recorded (step after long gap) / (step after short gap) ratio
+CalibratePos(sdX, a1X, sdY, a1Y, rho) {
+    cnt := 4000
+    zx := [], zy := []
+    Loop cnt {
+        zx.Push(Gauss())
+        zy.Push(Gauss())
+    }
+    fx := FindPhi(zx, a1X)
+    fy := FindPhi(zy, a1Y)
+    rawX := sdX / fx[2]
+    rawY := sdY / fy[2]
+    lo := 1.0
+    hi := 40.0
+    Loop 14 {
+        mid := (lo + hi) / 2
+        if (PosStepRatio(mid, fx[1], rawX, zx, fy[1], rawY, zy) < rho)
+            lo := mid
+        else
+            hi := mid
+    }
+    q := (lo + hi) / 2
+    return Map("phiX", fx[1], "rawX", rawX, "phiY", fy[1], "rawY", rawY
+        , "sL", Sqrt(2.0 * q / (1.0 + q)), "sS", Sqrt(2.0 / (1.0 + q)))
+}
+
+; ===================== learning the speed-over-time curve =====================
+
+; rows: [run, tMs, intervalMs, holdMs, dx, dy]. Returns the smoothed mean of ln(interval) per time bin.
+BuildTrend(rows) {
+    global binMs, minBinCount
+    maxT := 0.0, allSum := 0.0
+    for row in rows {
+        maxT := Max(maxT, row[2])
+        allSum += Ln(row[3])
+    }
+    globalMean := allSum / rows.Length
+    nb := Clamp(Ceil(maxT / binMs), 2, 1200)
+
+    sums := [], counts := []
+    Loop nb {
+        sums.Push(0.0)
+        counts.Push(0)
+    }
+    for row in rows {
+        b := Min(nb, Floor(row[2] / binMs) + 1)
+        sums[b] += Ln(row[3])
+        counts[b] += 1
+    }
+
+    orig := [], valid := []
+    Loop nb {
+        ok := counts[A_Index] >= minBinCount
+        valid.Push(ok)
+        orig.Push(ok ? sums[A_Index] / counts[A_Index] : 0.0)
+    }
+
+    ; Fill sparse bins from the nearest good bins on each side
+    filled := []
+    b := 1
+    while (b <= nb) {
+        if valid[b] {
+            filled.Push(orig[b])
+        } else {
+            l := b - 1
+            while (l >= 1 && !valid[l])
+                l--
+            r := b + 1
+            while (r <= nb && !valid[r])
+                r++
+            if (l >= 1 && r <= nb)
+                filled.Push(orig[l] + (orig[r] - orig[l]) * (b - l) / (r - l))
+            else if (l >= 1)
+                filled.Push(orig[l])
+            else if (r <= nb)
+                filled.Push(orig[r])
+            else
+                filled.Push(globalMean)
+        }
+        b++
+    }
+
+    ; One light smoothing pass (1-2-1)
+    smooth := []
+    b := 1
+    while (b <= nb) {
+        smooth.Push((filled[Max(1, b - 1)] + 2.0 * filled[b] + filled[Min(nb, b + 1)]) / 4.0)
+        b++
+    }
+    return smooth
+}
+
+; Learned mean ln(interval) at tSec seconds after the first click (holds the end value past the data)
+TrendAt(trend, tSec) {
+    global binMs
+    binSec := binMs / 1000.0
+    pos := tSec / binSec - 0.5      ; 0-based fractional index between bin centers
+    if (pos <= 0)
+        return trend[1]
+    if (pos >= trend.Length - 1)
+        return trend[trend.Length]
+    i := Floor(pos)
+    f := pos - i
+    return trend[i + 1] * (1.0 - f) + trend[i + 2] * f
+}
+
+; ===================== learning from the profile =====================
+
+LoadProfile() {
+    global model, trimPct, binMs, minBinCount, runVariation
+
+    path := A_ScriptDir "\click_profile.csv"
+    if !FileExist(path) {
+        MsgBox("click_profile.csv not found in:`n" A_ScriptDir "`n`nDownload it from the Full Data CPS Test page and save it in the same folder as this script.", "Profile autoclicker")
+        ExitApp
+    }
+
+    ; ---- read the CSV: a new run starts at a "# name" line, when the run number changes, or when the time resets ----
+    raw := []
+    runId := 0
+    lastOrig := -1
+    lastT := 1.0e18
+    forceNew := true
+    text := FileRead(path, "UTF-8")
+    Loop Parse, text, "`n", "`r" {
+        line := Trim(A_LoopField)
+        if (SubStr(line, 1, 1) = "#") {
+            forceNew := true
+            continue
+        }
+        p := StrSplit(line, ",")
+        if (p.Length < 6 || !IsNumber(p[1]) || !IsNumber(p[2]))
+            continue            ; header, blank lines, or old-format rows
+        orig := Number(p[1])
+        t := Number(p[2])
+        if (forceNew || orig != lastOrig || t < lastT)
+            runId++
+        forceNew := false
+        lastOrig := orig
+        lastT := t
+        row := [runId, t, Number(p[3]), Number(p[4]), Number(p[5]), Number(p[6])]
+        if (row[3] < 1 || row[3] > 1000 || row[4] < 1)
+            continue
+        raw.Push(row)
+    }
+    if (raw.Length < 100) {
+        MsgBox("Profile has only " raw.Length " usable clicks.`n`nRecord more runs on the Full Data CPS Test page and download a new click_profile.csv.", "Profile autoclicker")
+        ExitApp
+    }
+
+    ; ---- double-registered clicks: measure them (so they can be generated) and keep them out of the other fits ----
+    ;   short-hold click: held far shorter than normal (a bounce)
+    ;   extra click: arrives far sooner than your normal gap, usually ~30 ms after a short-hold click
+    ints := [], holdsAll := []
+    for row in raw {
+        ints.Push(row[3])
+        holdsAll.Push(row[4])
+    }
+    medI := Percentile(ints, 0.5)
+    medH := Percentile(holdsAll, 0.5)
+    nClicks := 0, nShort := 0, nDouble := 0
+    shortLn := [], extraGapLn := [], extraHoldLn := []
+    good := [], goodIdx := []
+    for idx, row in raw {
+        if (row[3] < 0.4 * medI) {
+            extraGapLn.Push(Ln(row[3]))
+            extraHoldLn.Push(Ln(row[4]))
+            continue
+        }
+        nClicks++
+        if (row[4] < 0.4 * medH) {
+            nShort++
+            shortLn.Push(Ln(row[4]))
+            if (idx < raw.Length && raw[idx + 1][1] = row[1] && raw[idx + 1][3] < 0.4 * medI)
+                nDouble++
+            continue
+        }
+        good.Push(row)
+        goodIdx.Push(idx)
+    }
+    dropped := raw.Length - good.Length
+    if (good.Length < 100) {
+        MsgBox("Too few clicks left after removing glitches (" good.Length "). Record more runs.", "Profile autoclicker")
+        ExitApp
+    }
+    G := Map()
+    G["p"] := nShort / Max(1, nClicks)
+    G["pDouble"] := (nShort > 0) ? nDouble / nShort : 0.0
+    G["mH"] := (nShort > 0) ? Mean(shortLn) : Ln(16.0)
+    G["sH"] := (nShort > 1) ? Max(SD(shortLn, G["mH"]), 0.08) : 0.15
+    G["hLo"] := Ln(6.0)
+    G["hHi"] := Ln(Max(10.0, 0.4 * medH))
+    G["mEg"] := (extraGapLn.Length > 0) ? Mean(extraGapLn) : Ln(29.0)
+    G["sEg"] := 0.1
+    G["mEh"] := (extraHoldLn.Length > 0) ? Mean(extraHoldLn) : Ln(40.0)
+    G["sEh"] := (extraHoldLn.Length > 1) ? Max(SD(extraHoldLn, G["mEh"]), 0.15) : 0.3
+
+    ; pick the time resolution of the speed curve from how much data there is (about 12 clicks per bin)
+    runSet := Map()
+    sumGood := 0.0
+    for row in good {
+        runSet[row[1]] := 1
+        sumGood += row[3]
+    }
+    nRuns := runSet.Count
+    meanI := sumGood / good.Length
+    binMs := Max(500, Ceil(12.0 * meanI / nRuns / 250.0) * 250)
+    minBinCount := 6
+
+    ; ---- pass 1: rough speed curve, used only to find outliers ----
+    trend1 := BuildTrend(good)
+    res1 := [], holds := [], rads := []
+    for row in good {
+        res1.Push(Ln(row[3]) - TrendAt(trend1, row[2] / 1000.0))
+        holds.Push(row[4])
+        rads.Push(Sqrt(row[5] ** 2 + row[6] ** 2))
+    }
+    lo := trimPct / 100.0, hi := 1.0 - lo
+    rLo := Percentile(res1, lo), rHi := Percentile(res1, hi)
+    hLo := Percentile(holds, lo), hHi := Percentile(holds, hi)
+    radHi := Percentile(rads, hi)
+
+    ; kept clicks, with a segment number that changes wherever clicks were dropped or a new run starts
+    kept := [], seg := []
+    segNo := 0, lastRaw := -1, lastRun := -1
+    for row in good {
+        k := A_Index
+        if (res1[k] < rLo || res1[k] > rHi || row[4] < hLo || row[4] > hHi || rads[k] > radHi)
+            continue
+        if (lastRaw < 0 || goodIdx[k] != lastRaw + 1 || row[1] != lastRun)
+            segNo++
+        kept.Push(row)
+        seg.Push(segNo)
+        lastRaw := goodIdx[k]
+        lastRun := row[1]
+    }
+    n := kept.Length
+    if (n < 100) {
+        MsgBox("Too few clicks left after removing outliers (" n "). Record more runs.", "Profile autoclicker")
+        ExitApp
+    }
+
+    ; ---- pass 2: final speed curve from the cleaned data ----
+    trend := BuildTrend(kept)
+
+    res := [], runSum := Map(), runCnt := Map()
+    for row in kept {
+        x := Ln(row[3]) - TrendAt(trend, row[2] / 1000.0)
+        res.Push(x)
+        runSum[row[1]] := runSum.Get(row[1], 0.0) + x
+        runCnt[row[1]] := runCnt.Get(row[1], 0) + 1
+    }
+
+    ; run-to-run variation: how far each run's overall speed sits from the curve.
+    ; A handful of runs under-states it, so runVariation sets a minimum.
+    runMeans := []
+    for key, tot in runSum
+        runMeans.Push(tot / runCnt[key])
+    sdRunEst := (runMeans.Length >= 3) ? SD(runMeans, Mean(runMeans)) : 0.0
+    sdRun := Max(sdRunEst, runVariation)
+
+    ; within-run residuals, plus aligned arrays for the other fits
+    Wres := [], LH := [], DX := [], DY := []
+    minW := 1000.0, maxW := -1000.0
+    for row in kept {
+        k := A_Index
+        wv := res[k] - runSum[row[1]] / runCnt[row[1]]
+        Wres.Push(wv)
+        LH.Push(Ln(row[4]))
+        DX.Push(row[5])
+        DY.Push(row[6])
+        minW := Min(minW, wv)
+        maxW := Max(maxW, wv)
+    }
+    mW := Mean(Wres)
+    varW := Max(SD(Wres, mW) ** 2, 0.000001)
+
+    ; ---- alternating rhythm (long-short-long-short): strongly negative lag-1 autocorrelation ----
+    r1 := AutoCorrRuns(Wres, seg, mW, varW, 1)
+    alt := (r1 < -0.3)
+    sgn := []
+    pStartLong := 0.5
+    slip := 0.0
+    if alt {
+        ; within each unbroken segment, find which clicks are the "long" ones
+        i := 1
+        while (i <= n) {
+            j := i
+            while (j < n && seg[j + 1] = seg[i])
+                j++
+            c := 0.0
+            k := i
+            while (k <= j) {
+                c += ((Mod(k - i, 2) = 0) ? 1.0 : -1.0) * Wres[k]
+                k++
+            }
+            ph := (c >= 0) ? 1 : -1
+            k := i
+            while (k <= j) {
+                sgn.Push(ph * ((Mod(k - i, 2) = 0) ? 1 : -1))
+                k++
+            }
+            i := j + 1
+        }
+        ; how often a run starts on a long interval
+        firstSign := Map()
+        k := 1
+        while (k <= n) {
+            if !firstSign.Has(kept[k][1])
+                firstSign[kept[k][1]] := sgn[k]
+            k++
+        }
+        posCount := 0
+        for key, sv in firstSign {
+            if (sv > 0)
+                posCount++
+        }
+        pStartLong := (posCount + 1.0) / (firstSign.Count + 2.0)
+        ; how often the rhythm slips a beat (alternation fading with distance)
+        r5 := AutoCorrRuns(Wres, seg, mW, varW, 5)
+        slip := Clamp((1.0 - (Max(Abs(r5), 0.001) / Abs(r1)) ** 0.25) / 2.0, 0.0, 0.05)
+    } else {
+        Loop n
+            sgn.Push(1)
+    }
+
+    ; interval residual with the alternation removed: what's left is its amplitude and wobble
+    Ud := []
+    k := 1
+    while (k <= n) {
+        Ud.Push(sgn[k] * Wres[k])
+        k++
+    }
+
+    ; hold time, after taking out the part explained by the interval residual
+    bH := Regress(LH, Wres, mW, varW)
+    HRes := []
+    k := 1
+    while (k <= n) {
+        HRes.Push(LH[k] - bH * Wres[k])
+        k++
+    }
+
+    arU := FitAR(Ud, seg, alt ? 3 : 6)
+    arH := FitAR(HRes, seg, 2)
+
+    ; ---- position: drift settings that reproduce your recorded offsets ----
+    mX := Mean(DX), mY := Mean(DY)
+    sdX := Max(SD(DX, mX), 0.05), sdY := Max(SD(DY, mY), 0.05)
+    a1X := Clamp(AutoCorrRuns(DX, seg, mX, sdX ** 2, 1), 0.0, 0.9)
+    a1Y := Clamp(AutoCorrRuns(DY, seg, mY, sdY ** 2, 1), 0.0, 0.9)
+    ; how much farther the cursor moves after a long gap than after a short one
+    sumL := 0.0, cntL := 0, sumS := 0.0, cntS := 0
+    k := 2
+    while (k <= n) {
+        if (seg[k] = seg[k - 1]) {
+            d := Sqrt((DX[k] - DX[k - 1]) ** 2 + (DY[k] - DY[k - 1]) ** 2)
+            if (Wres[k] > 0) {
+                sumL += d
+                cntL++
+            } else {
+                sumS += d
+                cntS++
+            }
+        }
+        k++
+    }
+    rho := (cntL > 0 && cntS > 0 && sumS > 0) ? Clamp((sumL / cntL) / (sumS / cntS), 1.0, 2.5) : 1.0
+    drift := CalibratePos(sdX, a1X, sdY, a1Y, rho)
+
+    ; steady-state speed = average of the last few bins of the curve
+    tail := Min(3, trend.Length)
+    tailSum := 0.0
+    Loop tail
+        tailSum += trend[trend.Length - A_Index + 1]
+    muRef := tailSum / tail
+
+    model["trend"] := trend
+    model["muRef"] := muRef
+    model["sdRun"] := sdRun
+    model["alt"] := alt
+    model["slip"] := slip
+    model["pStartLong"] := pStartLong
+    model["minW"] := minW,  model["maxW"] := maxW
+    model["arU"] := arU,  model["arH"] := arH
+    model["bH"] := bH
+    model["P"] := drift
+    model["G"] := G
+    model["logHoldLo"] := Ln(hLo),  model["logHoldHi"] := Ln(hHi)
+    model["maxR"] := Max(radHi * 1.25, 4.0)
+
+    startCps := 1000.0 / Exp(trend[1])
+    endCps := 1000.0 / Exp(muRef)
+    ToolTip(Format("Profile: {} runs, {} clicks. ~{:.1f} CPS at start -> ~{:.1f} steady. Double-click rate {:.1f}%{}"
+        , nRuns, n, startCps, endCps, 100.0 * G["p"] * glitchScale, alt ? ". Alternating rhythm detected." : "."), 10, 10)
+    SetTimer(() => ToolTip(), -6000)
+}
+
+; ===================== generating clicks =====================
+
+; Start each session from a random point in the learned distribution
+ResetGenerator() {
+    global model, st, variability, wobbleSd, openingVariation
+    P := model["P"]
+    st["startT"] := Now()
+    st["due"] := st["startT"] + 10.0                           ; when the first click is due
+    st["runOff"] := Gauss() * model["sdRun"] * variability     ; this session is a bit faster or slower overall
+    st["wobble"] := Gauss() * wobbleSd * variability           ; short speed wobble, starts at a random point
+    st["fatMul"] := Clamp(1.0 + openingVariation * Gauss(), 0.4, 1.6)   ; this session's opening burst is bigger or smaller
+    st["hu"] := InitHist(model["arU"])
+    st["hh"] := InitHist(model["arH"])
+    st["px"] := Gauss() * P["rawX"]                            ; drifting cursor path
+    st["py"] := Gauss() * P["rawY"]
+    st["extraNext"] := false
+    st["lastDx"] := 0.0
+    st["lastDy"] := 0.0
+    sStart := (Random(0.0, 1.0) < model["pStartLong"]) ? 1 : -1
+    ; the first generated row only supplies the first click's hold and offset, so the
+    ; row after it (the first real gap) starts on sStart
+    st["sgn"] := -sStart
+    st["pending"] := NextClick()
+}
+
+; Returns a freshly generated row [gapBeforeMs, holdMs, dx, dy] for the next click:
+; the gap before it, how long it is held, and where it lands. Never copied from the recording.
+NextClick() {
+    global model, st, variability, intervalScale, fatigueScale, glitchScale, wobbleSd, wobbleSec
+    G := model["G"]
+    P := model["P"]
+
+    ; an extra click right after a bounced click: arrives ~30 ms later on the same spot
+    if st["extraNext"] {
+        st["extraNext"] := false
+        gap := Exp(G["mEg"] + G["sEg"] * Gauss())
+        eh := Exp(Clamp(G["mEh"] + G["sEh"] * Gauss(), Ln(15.0), Ln(100.0)))
+        return [gap, eh, st["lastDx"], st["lastDy"]]
+    }
+
+    ; interval residual: alternation sign times a positive amplitude that wobbles
+    u := model["arU"]["mean"] + ARStep(model["arU"], st["hu"], variability)
+    sgn := model["alt"] ? st["sgn"] : 1
+    w := Clamp(sgn * u, model["minW"], model["maxW"])
+    if model["alt"] {
+        st["sgn"] := -st["sgn"]
+        if (Random(0.0, 1.0) < model["slip"])
+            st["sgn"] := -st["sgn"]
+    }
+
+    ; speed curve at this moment in the session (fatigueScale stretches or flattens it,
+    ; fatMul makes this session's opening burst bigger or smaller)
+    tSec := (Now() - st["startT"]) / 1000.0
+    muT := model["muRef"] + fatigueScale * st["fatMul"] * (TrendAt(model["trend"], tSec) - model["muRef"])
+    interval := Max(20.0, Exp(muT + st["runOff"] + st["wobble"] + w) * intervalScale)
+
+    ; short speed wobble: slowly changing, forgets itself after about wobbleSec seconds
+    a := Exp(-interval / 1000.0 / wobbleSec)
+    st["wobble"] := a * st["wobble"] + Sqrt(1.0 - a * a) * wobbleSd * variability * Gauss()
+
+    ; hold: tied to the gap before the click, plus its own wobble
+    lh := model["arH"]["mean"] + ARStep(model["arH"], st["hh"], variability) + model["bH"] * w
+    hold := Exp(Clamp(lh, model["logHoldLo"], model["logHoldHi"]))
+
+    ; position: the cursor path drifts slowly; it moves more after a long gap than after a short one
+    sc := (w > 0) ? P["sL"] : P["sS"]
+    st["px"] := P["phiX"] * st["px"] + Sqrt(1.0 - P["phiX"] ** 2) * P["rawX"] * sc * variability * Gauss()
+    st["py"] := P["phiY"] * st["py"] + Sqrt(1.0 - P["phiY"] ** 2) * P["rawY"] * sc * variability * Gauss()
+    dx := st["px"]
+    dy := st["py"]
+    r := Sqrt(dx ** 2 + dy ** 2)
+    if (r > model["maxR"]) {
+        dx *= model["maxR"] / r
+        dy *= model["maxR"] / r
+        st["px"] := dx
+        st["py"] := dy
+    }
+    dx := Round(dx)
+    dy := Round(dy)
+
+    ; occasionally this click bounces: held very briefly, and sometimes followed by an extra click
+    if (glitchScale > 0 && Random(0.0, 1.0) < G["p"] * glitchScale) {
+        hold := Exp(Clamp(G["mH"] + G["sH"] * Gauss(), G["hLo"], G["hHi"]))
+        if (Random(0.0, 1.0) < G["pDouble"])
+            st["extraNext"] := true
+    }
+    st["lastDx"] := dx
+    st["lastDy"] := dy
+
+    return [interval, hold, dx, dy]
+}
+
+; Move the cursor to the generated offset from the center point before each click
+JitterTo(dx, dy) {
+    global anchorX, anchorY, lastX, lastY
+    MouseGetPos(&cx, &cy)
+    ; Cursor isn't where we left it -> the user moved the mouse, so re-center here
+    if (cx != lastX || cy != lastY) {
+        anchorX := cx
+        anchorY := cy
+    }
+    lastX := anchorX + Round(dx)
+    lastY := anchorY + Round(dy)
+    MouseMove(lastX, lastY, 0)
+}
+
+StopClicking() {
+    global active, st, anchorX, anchorY, lastX, lastY, clickButton
+    if active {
+        active := false
+        st["session"] += 1          ; any click still in progress notices and gives up
+        SetTimer(ClickStep, 0)
+        Send("{Blind}{" clickButton " up}")
+        MouseGetPos(&cx, &cy)
+        if (cx = lastX && cy = lastY)
+            MouseMove(anchorX, anchorY, 0)
+        lastX := -1
+        lastY := -1
+    }
+}
+
+ToggleClicker(*) {
+    global active, st, lastX, lastY
+    if active {
+        StopClicking()
+    } else {
+        active := true
+        lastX := -1
+        lastY := -1
+        st["session"] := st.Get("session", 0) + 1
+        ResetGenerator()
+        SetTimer(ClickStep, -10)
+    }
+}
+
+ClickStep() {
+    global active, st, clickButton
+    if !active
+        return
+    sess := st["session"]
+    Loop {
+        cur := st["pending"]        ; this click: its hold and where it lands
+        nxt := NextClick()          ; the next click: its gap is how long to wait after this press
+        st["pending"] := nxt
+        hold := Max(1.0, Min(cur[2], nxt[1] - 5.0))
+
+        JitterTo(cur[3], cur[4])
+        if !WaitUntil(st["due"], sess)      ; the exact moment of this press
+            return
+        Send("{Blind}{" clickButton " down}")
+        pressed := Now()
+        WaitUntil(pressed + hold, sess)     ; the exact hold time
+        Send("{Blind}{" clickButton " up}")
+        if (!active || st["session"] != sess)
+            return
+
+        ; Schedule against an absolute timeline: lateness on one click is made up on the
+        ; next one, so it can't pile up into a slower average speed
+        st["due"] += nxt[1]
+        wait := st["due"] - Now()
+        if (wait < -40) {
+            st["due"] := Now() + 1      ; fell far behind (e.g. system stall): restart the timeline
+            wait := 1
+        }
+        if (wait > 40) {
+            ; long wait: hand back to the timer and wake up shortly before the next click
+            SetTimer(ClickStep, -Round(wait - 35))
+            return
+        }
+        ; short wait: stay in this thread so the next click isn't late
+    }
+}
+</script>
+
+<script>
+(function(){
+"use strict";
+var $=function(s){return document.querySelector(s)};
+var css=function(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim()};
+var MAXSAVED=4, COLORS=["--c1","--c2","--c3","--c4"];
+var state={phase:"idle",clicks:[],pending:{},t0:0,limit:20000,tick:null,end:null,lastDraw:0};
+var saved=[];
+
+/* ---------- statistics ---------- */
+function mean(a){var s=0;for(var i=0;i<a.length;i++)s+=a[i];return s/a.length}
+function sd(a){var m=mean(a),s=0;for(var i=0;i<a.length;i++)s+=(a[i]-m)*(a[i]-m);return Math.sqrt(s/a.length)}
+function sorted(a){return a.slice().sort(function(x,y){return x-y})}
+function pct(s,p){return s[Math.min(s.length-1,Math.max(0,Math.round(p*(s.length-1))))]}
+function median(a){return pct(sorted(a),.5)}
+function corr(a,b){var ma=mean(a),mb=mean(b),c=0,va=0,vb=0;for(var i=0;i<a.length;i++){c+=(a[i]-ma)*(b[i]-mb);va+=(a[i]-ma)*(a[i]-ma);vb+=(b[i]-mb)*(b[i]-mb)}return va&&vb?c/Math.sqrt(va*vb):0}
+function lag1(a){var m=mean(a),n=0,d=0;for(var i=0;i<a.length;i++){d+=(a[i]-m)*(a[i]-m);if(i<a.length-1)n+=(a[i]-m)*(a[i+1]-m)}return d?n/d:0}
+
+function analyze(clicks){
+  var n=clicks.length,o={ok:false,n:n,clicks:clicks};
+  if(n<12)return o;
+  var t0=clicks[0].d,T=clicks.map(function(c){return c.d-t0}),rows=[],i,j;
+  for(i=1;i<n;i++){
+    var lo=Math.max(0,i-7),hi=Math.min(n-1,i+7),sx=0,sy=0;
+    for(j=lo;j<=hi;j++){sx+=clicks[j].x;sy+=clicks[j].y}
+    var k=hi-lo+1;
+    rows.push({t:T[i],iv:clicks[i].d-clicks[i-1].d,hold:clicks[i].u-clicks[i].d,dx:clicks[i].x-sx/k,dy:clicks[i].y-sy/k});
+  }
+  var med=median(rows.map(function(r){return r.iv}));
+  var C={iv:[],hold:[],dx:[],dy:[]},glitch=0;
+  rows.forEach(function(r){
+    if(r.iv<0.4*med){glitch++;return}
+    if(r.iv>1000)return;
+    C.iv.push(r.iv);C.hold.push(r.hold);C.dx.push(r.dx);C.dy.push(r.dy);
+  });
+  if(C.iv.length<10)return o;
+  var span=T[n-1]/1000,peak=0;
+  for(i=0;i<n;i++){var c=0;for(j=i;j<n&&T[j]-T[i]<1000;j++)c++;if(c>peak)peak=c}
+  var rt=[];
+  for(var s=1;s<=span-1+1e-9;s+=0.1){
+    /* triangular kernel, 1 s each side: a smooth clicks-per-second curve instead of whole-click steps */
+    var hiT=s*1000,cw=0,ca=0;
+    for(i=0;i<n;i++){var dd=Math.abs(T[i]-hiT)/1000;if(dd<1)cw+=1-dd;if(T[i]<=hiT)ca++}
+    rt.push([s,cw,ca/s]);
+  }
+  var rad=C.dx.map(function(x,q){return Math.sqrt(x*x+C.dy[q]*C.dy[q])});
+  o.ok=true;o.rows=rows;o.C=C;o.span=span;o.rt=rt;
+  o.m={
+    n:C.iv.length,span:span,cps:(n-1)/span,peak:peak,
+    ivMean:mean(C.iv),ivMed:median(C.iv),ivSd:sd(C.iv),ivCv:100*sd(C.iv)/mean(C.iv),
+    rhythm:lag1(C.iv),holdMean:mean(C.hold),holdSd:sd(C.hold),holdGap:corr(C.hold,C.iv),
+    sdx:sd(C.dx),sdy:sd(C.dy),rms:Math.sqrt(mean(rad.map(function(r){return r*r}))),maxr:Math.max.apply(null,rad),glitch:glitch
+  };
+  return o;
+}
+
+/* ---------- run bookkeeping ---------- */
+function allRuns(){
+  var out=[],a=analyze(state.clicks);
+  if(a.ok)out.push({label:"Current",color:"--accent",a:a,cur:true});
+  saved.forEach(function(s){out.push({label:s.label,color:s.color,a:s.a})});
+  return out;
+}
+
+/* ---------- pad ---------- */
+var pad=$("#pad");
+function startRun(t){
+  state.phase="running";state.t0=t;state.clicks=[];state.pending={};
+  pad.classList.add("run");$("#stop").disabled=false;$("#limit").disabled=true;$("#mode").disabled=true;
+  state.tick=setInterval(updateLive,100);
+  if(state.limit){state.end=setTimeout(finish,Math.max(0,state.limit-(performance.now()-t)))}
+}
+function finish(){
+  if(state.phase!=="running")return;
+  clearInterval(state.tick);clearTimeout(state.end);
+  state.phase="done";state.pending={};
+  pad.classList.remove("run");$("#stop").disabled=true;$("#limit").disabled=false;$("#mode").disabled=false;
+  updateLive();drawAll();
+  var a=analyze(state.clicks);
+  $("#save").disabled=!a.ok||saved.length>=MAXSAVED;$("#copy").disabled=!a.ok;
+  if(a.ok)$("#csv").value=csvOf(a);
+  $("#padBig").textContent="Done";
+  $("#padSub").textContent=a.ok?"Name it and save it to compare, or reset.":"Too few clicks to analyze. Reset and try again.";
+  $("#padBar").style.width="100%";
+}
+function resetAll(){
+  clearInterval(state.tick);clearTimeout(state.end);
+  state.phase="idle";state.clicks=[];state.pending={};
+  pad.classList.remove("run");$("#stop").disabled=true;$("#limit").disabled=false;$("#mode").disabled=false;
+  $("#save").disabled=true;$("#copy").disabled=true;$("#csv").value="";$("#padBar").style.width="0";
+  idleText();pad.focus();
+  $("#status").textContent="";
+  updateTiles(null);drawAll();
+}
+var mode="any",lastPos=null;
+var MODES={
+  any:{big:"Click",sub:"or press a key to start. The timer begins on your first input.",hint:"Any mouse button or key. Press keys while nothing else is selected. Holding and releasing is measured too."},
+  left:{big:"Click",sub:"to start. The timer begins on your first click.",hint:"Left button only. Holding and releasing is measured too."},
+  right:{big:"Right-click",sub:"to start. The timer begins on your first click.",hint:"Right button only. The browser menu is blocked on the pad."},
+  middle:{big:"Middle-click",sub:"to start. The timer begins on your first click.",hint:"Middle button (wheel click) only."},
+  side:{big:"Side button",sub:"to start. The timer begins on your first press.",hint:"Back and forward side buttons only. Browser back and forward are blocked on the pad."},
+  key:{big:"Press a key",sub:"to start. The timer begins on your first key.",hint:"Keyboard only. Mouse clicks are ignored. Holding a key does not repeat. Landing spots are not measured, so they show as zero."}
+};
+function idleText(){var m=MODES[mode];$("#padBig").textContent=m.big;$("#padSub").textContent=m.sub;$("#padHint").textContent=m.hint}
+function allowedMouse(b){return mode==="any"||(mode==="left"&&b===0)||(mode==="middle"&&b===1)||(mode==="right"&&b===2)||(mode==="side"&&(b===3||b===4))}
+function allowedKey(){return mode==="any"||mode==="key"}
+function press(id,t,x,y){
+  if(state.phase==="done"||state.pending[id])return;
+  if(state.phase==="idle")startRun(t);
+  if(state.limit&&t-state.t0>state.limit){finish();return}
+  state.pending[id]={d:t,x:x,y:y};
+  pad.classList.add("hit");setTimeout(function(){pad.classList.remove("hit")},60);
+}
+function release(id,t){
+  var p=state.pending[id];if(!p||state.phase!=="running")return;
+  delete state.pending[id];
+  var c={d:p.d,u:t,x:p.x,y:p.y},k=state.clicks;
+  k.push(c);
+  if(k.length>1&&k[k.length-2].d>c.d)k.sort(function(a,b){return a.d-b.d});
+}
+function padCenter(){var r=pad.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2}}
+pad.addEventListener("mousemove",function(e){lastPos={x:e.clientX,y:e.clientY}});
+pad.addEventListener("mousedown",function(e){
+  e.preventDefault();pad.focus();lastPos={x:e.clientX,y:e.clientY};
+  if(!allowedMouse(e.button))return;
+  press("m"+e.button,e.timeStamp,e.clientX,e.clientY);
+});
+window.addEventListener("mouseup",function(e){
+  if(e.button>2&&pad.contains(e.target))e.preventDefault();
+  release("m"+e.button,e.timeStamp);
+});
+pad.addEventListener("auxclick",function(e){e.preventDefault()});
+document.addEventListener("keydown",function(e){
+  var tg=e.target&&e.target.tagName;
+  if(tg==="INPUT"||tg==="TEXTAREA"||tg==="SELECT"||tg==="BUTTON"||tg==="A"||e.ctrlKey||e.metaKey||e.altKey)return;
+  if(!allowedKey()||e.key==="Tab"||e.key==="Escape")return;
+  e.preventDefault();
+  if(e.repeat)return;
+  var p=lastPos||padCenter();
+  press("k"+e.code,e.timeStamp,p.x,p.y);
+});
+window.addEventListener("keyup",function(e){release("k"+e.code,e.timeStamp)});
+$("#mode").addEventListener("change",function(){mode=this.value;pad.focus();if(state.phase==="idle")idleText();else $("#padHint").textContent=MODES[mode].hint});
+pad.addEventListener("contextmenu",function(e){e.preventDefault()});
+pad.addEventListener("dragstart",function(e){e.preventDefault()});
+
+function updateLive(){
+  var now=performance.now(),el=(now-state.t0)/1000,n=state.clicks.length,live=0,i;
+  for(i=n-1;i>=0&&state.clicks[i].d>now-1000;i--)live++;
+  if(state.phase==="running"){
+    $("#padBig").textContent=live.toFixed(0);
+    var left=state.limit?Math.max(0,state.limit/1000-el):el;
+    $("#padSub").textContent=(state.limit?left.toFixed(1)+" s left":el.toFixed(1)+" s")+" · "+n+" clicks · live clicks/s";
+    $("#padBar").style.width=state.limit?Math.min(100,100*el/(state.limit/1000))+"%":"0";
+  }
+  updateTiles(analyze(state.clicks));
+  if(now-state.lastDraw>500){state.lastDraw=now;drawAll()}
+}
+function f(v,d){return isFinite(v)?v.toFixed(d):"–"}
+function updateTiles(a){
+  $("#tN").textContent=state.clicks.length;
+  $("#tNsub").textContent=state.clicks.length?"recorded this run":"waiting for first click";
+  if(!a||!a.ok){["#tCps","#tSd","#tHold","#tRhythm","#tPos"].forEach(function(s){$(s).textContent="–"});return}
+  var m=a.m;
+  $("#tCps").textContent=f(m.cps,2);$("#tSd").textContent=f(m.ivSd,1);$("#tHold").textContent=f(m.holdMean,1);
+  $("#tRhythm").textContent=f(m.rhythm,2);$("#tPos").textContent=f(m.rms,2);
+}
+
+/* ---------- CSV in the click_profile.csv format ---------- */
+function csvOf(a){
+  var out=["run,t_ms,interval_ms,hold_ms,dx,dy"];
+  a.rows.forEach(function(r){if(r.iv<=1000)out.push([1,r.t.toFixed(1),r.iv.toFixed(2),r.hold.toFixed(2),r.dx.toFixed(2),r.dy.toFixed(2)].join(","))});
+  return out.join("\n");
+}
+
+/* ---------- controls ---------- */
+$("#limit").addEventListener("change",function(){state.limit=+this.value*1000});
+$("#stop").addEventListener("click",finish);
+$("#reset").addEventListener("click",resetAll);
+$("#save").addEventListener("click",function(){
+  var a=analyze(state.clicks);if(!a.ok||saved.length>=MAXSAVED)return;
+  var used=saved.map(function(s){return s.color}),color=COLORS.filter(function(c){return used.indexOf(c)<0})[0];
+  var label=$("#label").value.trim()||("Run "+(saved.length+1));
+  saved.push({label:label,color:color,a:a});
+  $("#label").value="";resetAll();renderChips();drawAll();
+  $("#status").textContent="Saved “"+label+"”.";
+});
+function copyText(txt,done){
+  var ok=false;$("#csv").value=txt;
+  try{navigator.clipboard.writeText(txt).then(function(){$("#status").textContent=done},function(){fallback()});ok=true}catch(e){}
+  if(!ok)fallback();
+  function fallback(){$("#csvbox").open=true;var t=$("#csv");t.focus();t.select();$("#status").textContent="Select and copy the text below."}
+}
+$("#copy").addEventListener("click",function(){
+  var a=analyze(state.clicks);if(!a.ok)return;
+  copyText(csvOf(a),"Current run copied.");
+});
+$("#copyall").addEventListener("click",function(){
+  if(!saved.length)return;
+  var txt=saved.map(function(s){return "# "+s.label+"\n"+csvOf(s.a)}).join("\n\n");
+  copyText(txt,saved.length+" saved run"+(saved.length>1?"s":"")+" copied.");
+});
+function renderChips(){
+  var box=$("#chips");box.textContent="";
+  saved.forEach(function(s,i){
+    var c=document.createElement("span");c.className="chip";c.style.setProperty("--chip","var("+s.color+")");
+    var d=document.createElement("i");c.appendChild(d);c.appendChild(document.createTextNode(s.label));
+    var b=document.createElement("button");b.textContent="×";b.setAttribute("aria-label","Remove "+s.label);
+    b.addEventListener("click",function(){saved.splice(i,1);renderChips();$("#save").disabled=state.phase!=="done"||!analyze(state.clicks).ok;drawAll()});
+    c.appendChild(b);box.appendChild(c);
+  });
+  $("#save").disabled=state.phase!=="done"||saved.length>=MAXSAVED||!analyze(state.clicks).ok;
+  $("#copyall").disabled=!saved.length;
+  renderBuild();
+}
+/* ---------- build an autoclicker ---------- */
+function profileCsv(){return saved.map(function(s){return "# "+s.label+"\n"+csvOf(s.a)}).join("\n\n")+"\n"}
+function ahkText(){return $("#ahkSrc").textContent.replace(/^\r?\n/,"")}
+function renderBuild(){
+  var n=saved.length,ok=n>0;
+  Array.prototype.forEach.call($("#slots").children,function(el,i){el.className=i<n?"on":""});
+  $("#buildCount").textContent=n+" of "+MAXSAVED+" runs saved"+(n>=MAXSAVED?". That's all it needs.":".");
+  var note=$("#buildNote");
+  if(!ok){note.textContent="Save at least one run to unlock the files. Four is recommended.";note.style.display=""}
+  else if(n<4){note.textContent="You have "+n+" run"+(n>1?"s":"")+". You can download now, but with fewer than 4 the autoclicker learns less about how your speed changes from run to run, so it will look less like you. You can come back and download again after saving more.";note.style.display=""}
+  else{note.textContent="";note.style.display="none"}
+  ["dlCsv","cpCsv","dlAhk","cpAhk"].forEach(function(id){$("#"+id).disabled=!ok});
+  $("#txtCsv").value=ok?profileCsv():"";
+  $("#txtAhk").value=ok?ahkText():"";
+}
+function downloadFile(name,text,type){
+  var url=URL.createObjectURL(new Blob([text],{type:type+";charset=utf-8"}));
+  var a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();
+  setTimeout(function(){URL.revokeObjectURL(url);a.remove()},500);
+  $("#buildStatus").textContent="Downloaded "+name+". If nothing happened, use Copy or Show the contents and save it yourself.";
+}
+function copyBuild(txt,name){
+  function fb(){$("#buildStatus").textContent="Couldn't copy automatically. Open Show the contents, select all and copy."}
+  try{navigator.clipboard.writeText(txt).then(function(){$("#buildStatus").textContent=name+" copied."},fb)}catch(e){fb()}
+}
+$("#dlCsv").addEventListener("click",function(){if(saved.length)downloadFile("click_profile.csv",profileCsv(),"text/csv")});
+$("#dlAhk").addEventListener("click",function(){if(saved.length)downloadFile("profile-autoclicker.ahk",ahkText(),"text/plain")});
+$("#cpCsv").addEventListener("click",function(){if(saved.length)copyBuild(profileCsv(),"click_profile.csv")});
+$("#cpAhk").addEventListener("click",function(){if(saved.length)copyBuild(ahkText(),"profile-autoclicker.ahk")});
+$("#buildBtn").addEventListener("click",function(){
+  var p=$("#build"),open=p.hidden;p.hidden=!open;this.setAttribute("aria-expanded",open?"true":"false");
+  if(open){renderBuild();p.scrollIntoView({behavior:"smooth",block:"start"})}
+});
+
+/* ---------- table ---------- */
+var REF={label:"Example run",m:{n:292,span:38,cps:7.84,peak:NaN,ivMean:127.6,ivMed:132,ivSd:25.8,ivCv:20.2,rhythm:-0.75,holdMean:75.9,holdSd:14.8,holdGap:-0.71,sdx:0.84,sdy:0.85,rms:1.19,maxr:NaN,glitch:4}};
+var ROWS=[
+  ["g","Speed"],["Clicks analyzed","n",0],["Span (s)","span",1],["Average clicks/s","cps",2],["Best 1-second burst","peak",0],
+  ["g","Gaps between clicks (ms)"],["Mean","ivMean",1],["Median","ivMed",1],["Standard deviation","ivSd",1],["Variation (%)","ivCv",1],["Rhythm (lag-1 autocorrelation)","rhythm",2],
+  ["g","Hold time (ms)"],["Mean","holdMean",1],["Standard deviation","holdSd",1],["Correlation with gap before","holdGap",2],
+  ["g","Landing spread (px)"],["Std dev across","sdx",2],["Std dev up/down","sdy",2],["RMS from center","rms",2],["Farthest from center","maxr",2],
+  ["g","Glitches"],["Double-registered clicks","glitch",0]
+];
+function renderTable(){
+  var runs=allRuns(),t=$("#table");t.textContent="";
+  var cols=[{label:REF.label,m:REF.m,ref:true,color:"--muted"}].concat(runs.map(function(r){return {label:r.label,m:r.a.m,color:r.color}}));
+  var th=document.createElement("tr"),h0=document.createElement("th");h0.textContent="Measure";th.appendChild(h0);
+  cols.forEach(function(c){var h=document.createElement("th");if(c.ref)h.className="refcol";var i=document.createElement("i");i.style.background="var("+c.color+")";h.appendChild(i);h.appendChild(document.createTextNode(c.label));th.appendChild(h)});
+  t.appendChild(th);
+  ROWS.forEach(function(r){
+    var tr=document.createElement("tr"),td=document.createElement("td");
+    if(r[0]==="g"){tr.className="group";td.textContent=r[1];td.colSpan=cols.length+1;tr.appendChild(td);t.appendChild(tr);return}
+    td.textContent=r[0];tr.appendChild(td);
+    cols.forEach(function(c){var d=document.createElement("td");if(c.ref)d.className="refcol";d.textContent=f(c.m[r[1]],r[2]);tr.appendChild(d)});
+    t.appendChild(tr);
+  });
+}
+
+/* ---------- chart helpers ---------- */
+function prep(cv,h){
+  var dpr=window.devicePixelRatio||1,w=cv.clientWidth;
+  cv.width=Math.max(1,Math.round(w*dpr));cv.height=Math.round(h*dpr);
+  var g=cv.getContext("2d");g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,w,h);return {g:g,w:w,h:h};
+}
+function niceStep(range,target){var raw=range/target,p=Math.pow(10,Math.floor(Math.log10(raw))),x=raw/p;return(x<1.5?1:x<3?2:x<7?5:10)*p}
+function ticks(lo,hi,target){var s=niceStep(hi-lo,target),out=[];for(var v=Math.ceil(lo/s-1e-9)*s;v<=hi+1e-9;v+=s)out.push(+v.toFixed(10));return out}
+function fmt(v){return Math.abs(v)>=100?String(Math.round(v)):String(+v.toFixed(2))}
+function frame(cv,h,xr,yr){
+  var p=prep(cv,h),g=p.g,m={l:42,r:12,t:10,b:28},pw=p.w-m.l-m.r,ph=h-m.t-m.b;
+  var X=function(v){return m.l+(v-xr[0])/(xr[1]-xr[0])*pw},Y=function(v){return m.t+ph-(v-yr[0])/(yr[1]-yr[0])*ph};
+  g.font='11px "Times New Roman",Times,serif';g.lineWidth=1;
+  var muted=css("--muted"),grid=css("--grid"),line=css("--line");
+  g.fillStyle=muted;g.textAlign="right";g.textBaseline="middle";
+  ticks(yr[0],yr[1],4).forEach(function(v){var y=Math.round(Y(v))+.5;g.strokeStyle=grid;g.beginPath();g.moveTo(m.l,y);g.lineTo(p.w-m.r,y);g.stroke();g.fillText(fmt(v),m.l-6,y)});
+  g.textAlign="center";g.textBaseline="top";
+  ticks(xr[0],xr[1],6).forEach(function(v){var x=Math.round(X(v))+.5;g.strokeStyle=grid;g.beginPath();g.moveTo(x,m.t);g.lineTo(x,m.t+ph);g.stroke();g.fillText(fmt(v),x,m.t+ph+6)});
+  g.strokeStyle=line;g.strokeRect(m.l+.5,m.t+.5,pw,ph);
+  g.save();g.beginPath();g.rect(m.l,m.t,pw,ph);g.clip();
+  return {g:g,w:p.w,h:h,m:m,pw:pw,ph:ph,X:X,Y:Y,done:function(){g.restore()}};
+}
+function empty(cv,msg){
+  var p=prep(cv,240);p.g.fillStyle=css("--muted");p.g.font='13px "Times New Roman",Times,serif';p.g.textAlign="center";p.g.textBaseline="middle";p.g.fillText(msg,p.w/2,120);
+}
+var EMPTY="Run a test to see this chart.";
+function span(vals,lo,hi,pad){var s=sorted(vals);return [pct(s,lo),pct(s,hi)]}
+
+/* ---------- charts ---------- */
+function drawTime(runs){
+  var cv=$("#cTime");
+  if(!runs.length){empty(cv,EMPTY);return}
+  if(!runs.some(function(r){return r.a.rt.length})){empty(cv,"Needs at least 2 seconds of clicking.");return}
+  var maxT=5,maxY=4;runs.forEach(function(r){maxT=Math.max(maxT,r.a.span);r.a.rt.forEach(function(p){maxY=Math.max(maxY,p[1],p[2])})});
+  var yTop=Math.ceil(maxY*1.1);
+  var F=frame(cv,240,[0,Math.ceil(maxT)],[0,yTop]),g=F.g;
+  runs.forEach(function(r){
+    var col=css(r.color);g.strokeStyle=col;g.lineJoin="miter";
+    g.setLineDash([]);g.lineWidth=r.cur?2:1.6;g.beginPath();
+    r.a.rt.forEach(function(p,i){var x=F.X(p[0]),y=F.Y(p[1]);i?g.lineTo(x,y):g.moveTo(x,y)});g.stroke();
+    g.setLineDash([5,4]);g.lineWidth=1.2;g.beginPath();
+    r.a.rt.forEach(function(p,i){var x=F.X(p[0]),y=F.Y(p[2]);i?g.lineTo(x,y):g.moveTo(x,y)});g.stroke();g.setLineDash([]);
+  });
+  F.done();
+}
+function drawHist(cv,runs,key,binW,lo0,hi0){
+  if(!runs.length){empty(cv,EMPTY);return}
+  var all=[];runs.forEach(function(r){all=all.concat(r.a.C[key])});
+  var s=sorted(all),lo=Math.floor(Math.min(pct(s,.005),lo0)/binW)*binW,hi=Math.ceil(Math.max(pct(s,.995),hi0)/binW)*binW;
+  if(hi<=lo)hi=lo+binW*10;
+  var nb=Math.max(1,Math.round((hi-lo)/binW)),hists=runs.map(function(r){
+    var h=new Array(nb).fill(0),v=r.a.C[key];
+    v.forEach(function(x){var b=Math.floor((x-lo)/binW);if(b>=0&&b<nb)h[b]++});
+    return h.map(function(c){return 100*c/v.length});
+  });
+  var top=0;hists.forEach(function(h){h.forEach(function(v){top=Math.max(top,v)})});
+  var F=frame(cv,240,[lo,hi],[0,Math.max(5,Math.ceil(top*1.15))]),g=F.g;
+  runs.forEach(function(r,ri){
+    var h=hists[ri],col=css(r.color);
+    if(r.cur){g.globalAlpha=.22;g.fillStyle=col;h.forEach(function(v,b){var x0=F.X(lo+b*binW),x1=F.X(lo+(b+1)*binW);g.fillRect(x0,F.Y(v),x1-x0,F.Y(0)-F.Y(v))});g.globalAlpha=1}
+    g.strokeStyle=col;g.lineWidth=r.cur?2:1.6;g.lineJoin="miter";g.beginPath();
+    h.forEach(function(v,b){var x0=F.X(lo+b*binW),x1=F.X(lo+(b+1)*binW),y=F.Y(v);b?g.lineTo(x0,y):g.moveTo(x0,y);g.lineTo(x1,y)});g.stroke();
+  });
+  F.done();
+}
+function drawMap(runs){
+  var cv=$("#cMap");if(!runs.length){empty(cv,EMPTY);return}
+  var all=[];runs.forEach(function(r){all=all.concat(r.a.C.iv)});
+  var s=sorted(all),lo=Math.floor(pct(s,.01)/10)*10-10,hi=Math.ceil(pct(s,.99)/10)*10+10;
+  var F=frame(cv,240,[lo,hi],[lo,hi]),g=F.g;
+  g.strokeStyle=css("--muted");g.setLineDash([4,4]);g.beginPath();g.moveTo(F.X(lo),F.Y(lo));g.lineTo(F.X(hi),F.Y(hi));g.stroke();g.setLineDash([]);
+  runs.forEach(function(r){
+    var v=r.a.C.iv;g.fillStyle=css(r.color);g.globalAlpha=r.cur?.7:.55;
+    for(var i=0;i<v.length-1;i++){g.beginPath();g.arc(F.X(v[i]),F.Y(v[i+1]),r.cur?2.6:2.2,0,6.2832);g.fill()}
+  });
+  g.globalAlpha=1;F.done();
+}
+function drawPos(runs){
+  var cv=$("#cPos");if(!runs.length){empty(cv,EMPTY);return}
+  var R=3;runs.forEach(function(r){var s=sorted(r.a.C.dx.map(Math.abs).concat(r.a.C.dy.map(Math.abs)));R=Math.max(R,Math.ceil(pct(s,.98)+.5))});
+  var w=cv.clientWidth,pw=w-54,ph=240-38,asp=pw/ph;
+  var F=frame(cv,240,[-R*asp,R*asp],[-R,R]),g=F.g;
+  g.strokeStyle=css("--muted");g.lineWidth=1;g.beginPath();g.moveTo(F.X(0)+.5,F.m.t);g.lineTo(F.X(0)+.5,F.m.t+F.ph);g.moveTo(F.m.l,F.Y(0)+.5);g.lineTo(F.m.l+F.pw,F.Y(0)+.5);g.stroke();
+  runs.forEach(function(r){
+    g.fillStyle=css(r.color);g.globalAlpha=r.cur?.65:.5;
+    r.a.C.dx.forEach(function(x,i){g.beginPath();g.arc(F.X(x),F.Y(-r.a.C.dy[i]),r.cur?2.8:2.3,0,6.2832);g.fill()});
+  });
+  g.globalAlpha=1;F.done();
+}
+function drawSeq(runs){
+  var cv=$("#cSeq"),sel=$("#seqRun"),prev=sel.value;
+  sel.textContent="";runs.forEach(function(r,i){var o=document.createElement("option");o.value=i;o.textContent=r.label;sel.appendChild(o)});
+  if(prev&&prev<runs.length)sel.value=prev;
+  if(!runs.length){empty(cv,EMPTY);return}
+  var r=runs[+sel.value||0],v=r.a.C.iv.slice(0,80),s=sorted(v);
+  var lo=Math.floor(pct(s,0)/10)*10-10,hi=Math.ceil(pct(s,1)/10)*10+10;
+  var F=frame(cv,240,[1,Math.max(v.length,10)],[lo,hi]),g=F.g,col=css(r.color);
+  g.strokeStyle=col;g.lineWidth=1.6;g.beginPath();v.forEach(function(y,i){var px=F.X(i+1),py=F.Y(y);i?g.lineTo(px,py):g.moveTo(px,py)});g.stroke();
+  g.fillStyle=col;v.forEach(function(y,i){g.beginPath();g.arc(F.X(i+1),F.Y(y),2.6,0,6.2832);g.fill()});
+  var m=mean(v);g.setLineDash([5,4]);g.strokeStyle=css("--muted");g.beginPath();g.moveTo(F.m.l,F.Y(m));g.lineTo(F.m.l+F.pw,F.Y(m));g.stroke();g.setLineDash([]);
+  F.done();
+}
+function drawLegend(runs){
+  var lg=$("#legend");lg.textContent="";
+  runs.forEach(function(r){var s=document.createElement("span"),i=document.createElement("i");i.style.background=css(r.color);s.appendChild(i);s.appendChild(document.createTextNode(r.label));lg.appendChild(s)});
+}
+function drawAll(){
+  var runs=allRuns();
+  drawTime(runs);
+  drawHist($("#cIv"),runs,"iv",10,60,260);
+  drawHist($("#cHold"),runs,"hold",5,40,120);
+  drawMap(runs);drawPos(runs);drawSeq(runs);drawLegend(runs);renderTable();
+}
+$("#seqRun").addEventListener("change",drawAll);
+var rz;window.addEventListener("resize",function(){clearTimeout(rz);rz=setTimeout(drawAll,120)});
+try{matchMedia("(prefers-color-scheme: dark)").addEventListener("change",drawAll)}catch(e){}
+new MutationObserver(drawAll).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(drawAll);
+updateTiles(null);drawAll();
+})();
+</script>
+</body>
+</html>
